@@ -130,10 +130,11 @@ class AuthService:
             user = result.scalars().first()
 
             if not user or not self.verify_password(password, user.hashed_password):
-                # Audit failed login
+                # Audit failed login (actor_id is None when user not found to avoid
+                # storing a non-UUID username in a UUID FK column)
                 await self.audit_logger.log_login(
-                    actor_id=username,
-                    actor_role="unknown",
+                    actor_id=user.id if user else None,
+                    actor_role=user.role if user else "unknown",
                     outcome="failure",
                     ip_address=ip_address,
                     user_agent=user_agent,
