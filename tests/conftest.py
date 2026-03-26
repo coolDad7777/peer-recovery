@@ -114,14 +114,14 @@ def faker():
 
 
 @pytest.fixture
-async def test_user(session: AsyncSession, key_manager: KeyManager):
+async def test_user(session: AsyncSession, key_manager: KeyManager, settings: Settings):
     """Create test user."""
     from peer_recovery.services.auth_service import AuthService
     from peer_recovery.auth.rbac import Role
 
     service = AuthService(
         session_factory=None,  # Not needed for this
-        token_manager=TokenManager(Settings()),
+        token_manager=TokenManager(settings),
         totp_manager=TOTPManager(),
         audit_logger=None,  # Not needed for this
     )
