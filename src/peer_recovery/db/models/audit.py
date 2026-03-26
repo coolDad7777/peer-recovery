@@ -3,7 +3,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Optional
 
-from sqlalchemy import String, BigInteger, Index, Text, ForeignKey
+from sqlalchemy import String, BigInteger, Integer, Index, Text, ForeignKey, JSON
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -27,7 +27,11 @@ class AuditLog(Base):
 
     __tablename__ = "audit_logs"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(
+        Integer().with_variant(BigInteger, "postgresql"),
+        primary_key=True,
+        autoincrement=True,
+    )
 
     event_time: Mapped[datetime] = mapped_column(
         nullable=False,
@@ -50,7 +54,7 @@ class AuditLog(Base):
     user_agent: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     outcome: Mapped[str] = mapped_column(String(50), nullable=False)  # success/failure
-    detail: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+    detail: Mapped[Optional[dict]] = mapped_column(JSON().with_variant(JSONB, "postgresql"), nullable=True)
     session_token_hash: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
 
     __table_args__ = (
