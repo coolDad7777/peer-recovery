@@ -15,6 +15,12 @@ from peer_recovery.auth.totp import TOTPManager
 from peer_recovery.compliance.audit_logger import AuditLogger
 from peer_recovery.ai.interfaces import AIRegistry
 
+# Import resources
+from peer_recovery.resources.clients_resource import get_clients_resource
+from peer_recovery.resources.sessions_resource import get_sessions_resource
+from peer_recovery.resources.crisis_resource import get_crisis_resource
+from peer_recovery.resources.training_resource import get_training_resource
+
 # Import tools
 from peer_recovery.tools import (
     voice_to_notes,
@@ -252,6 +258,56 @@ async def export_notes_tool(
         audit_logger=app_context.audit_logger,
         client_id=client_id,
         format=format,
+    )
+
+
+@mcp.resource("clients://{client_id}")
+async def clients_resource(client_id: str) -> dict:
+    """Read-only client information by ID."""
+    return await get_clients_resource(
+        uri=f"clients://{client_id}",
+        session_factory=app_context.session_factory,
+        audit_logger=app_context.audit_logger,
+    )
+
+
+@mcp.resource("sessions://{session_id}")
+async def sessions_resource(session_id: str) -> dict:
+    """Read-only recovery session by ID."""
+    return await get_sessions_resource(
+        uri=f"sessions://{session_id}",
+        session_factory=app_context.session_factory,
+        audit_logger=app_context.audit_logger,
+    )
+
+
+@mcp.resource("crisis://{crisis_id}")
+async def crisis_resource(crisis_id: str) -> dict:
+    """Read-only crisis log by ID."""
+    return await get_crisis_resource(
+        uri=f"crisis://{crisis_id}",
+        session_factory=app_context.session_factory,
+        audit_logger=app_context.audit_logger,
+    )
+
+
+@mcp.resource("training://{user_id}/{module_id}")
+async def training_module_resource(user_id: str, module_id: str) -> dict:
+    """Read-only training progress for a specific user module."""
+    return await get_training_resource(
+        uri=f"training://{user_id}/{module_id}",
+        session_factory=app_context.session_factory,
+        audit_logger=app_context.audit_logger,
+    )
+
+
+@mcp.resource("training://{user_id}")
+async def training_user_resource(user_id: str) -> dict:
+    """Read-only all training progress for a user."""
+    return await get_training_resource(
+        uri=f"training://{user_id}",
+        session_factory=app_context.session_factory,
+        audit_logger=app_context.audit_logger,
     )
 
 
